@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: tqdm/tqdm
+- Local repo: /tmp/bugbash_feature-tqdm-day_time_format-api_contract-d835dbc2_goldeneye_f64qo61x/repo  (read & edit files here)
+- Docker container: bugbash-c8a77d36  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Time display broken for long-running progress bars
+
+I've been using tqdm for a while to track some long-running batch processing jobs (data migration, takes about 2-3 days). After updating to the latest version, I noticed the elapsed time and ETA display changed in a way that breaks my monitoring dashboard.
+
+Previously, if a job was running for, say, 66 hours, the progress bar would show something like `66:08:33` in the elapsed time. Now it shows `2d 18:08:33` instead. My dashboard scrapes the tqdm output and parses the time strings with a regex that expects the `HH:MM:SS` format. Since the update, the regex doesn't match anymore and my monitoring just shows blank values.
+
+I'm running Python 3.10 on Ubuntu 22.04. Not sure if this is a platform thing or intentional. I didn't see anything in the changelog about changing the time format.
+
+It seems like maybe there was some localization or display update? The shorter jobs (under a day) still display fine, it's only when the hours go above 24 that the format changes.
+
+This is kind of a big deal for us because we rely on parsing the progress output programmatically. If this was intentional, it would be great to have a way to opt out or get the old format back. Or at least mention it in the release notes so people know to update their parsers.
+
+Has anyone else run into this?
+
+## Setup (if needed)
+```bash
+docker exec bugbash-c8a77d36 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-tqdm-day_time_format-api_contract-d835dbc2_goldeneye_f64qo61x/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-c8a77d36 bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_format_interval -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-tqdm-day_time_format-api_contract-d835dbc2_goldeneye_f64qo61x/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-tqdm-day_time_format-api_contract-d835dbc2_goldeneye_f64qo61x/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-c8a77d36 bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_format_interval -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-tqdm-day_time_format-api_contract-d835dbc2_goldeneye_f64qo61x/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
